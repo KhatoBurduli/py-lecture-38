@@ -31,22 +31,22 @@ class NoteSingletonView(APIView):
     permission_classes = [IsAuthenticated]
     serializer_class = NoteSerializer
 
-    def get(self, request, pk):
-        note = get_object_or_404(Note, pk=pk)
-        serializer = self.serializer_class(instance=note)
+    def get_object(self, pk, user):
+        return get_object_or_404(Note, pk=pk, user=user)
 
+    def get(self, request, pk):
+        note = self.get_object(pk, request.user)
+        serializer = self.serializer_class(instance=note)
         return Response(data=serializer.data, status=status.HTTP_200_OK)
 
     def patch(self, request, pk):
-        note = get_object_or_404(Note, pk=pk)
+        note = self.get_object(pk, request.user)
         serializer = self.serializer_class(data=request.data, instance=note, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-
         return Response(data=serializer.data, status=status.HTTP_202_ACCEPTED)
 
     def delete(self, request, pk):
-        note = get_object_or_404(Note, pk=pk)
+        note = self.get_object(pk, request.user)
         note.delete()
-
         return Response(status=status.HTTP_204_NO_CONTENT)
